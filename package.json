@@ -1,0 +1,72 @@
+{
+  "name": "gloryna-print-agent",
+  "version": "0.2.0",
+  "description": "Local Windows print agent for silent receipts, invoices, barcode labels, RAW ESC/POS, and ZPL printing.",
+  "main": "src/main.js",
+  "author": "Gloryna LLC",
+  "license": "MIT",
+  "private": true,
+  "scripts": {
+    "start": "electron .",
+    "dev": "electron .",
+    "pack": "electron-builder --dir",
+    "dist": "electron-builder --win nsis portable",
+    "release": "electron-builder --win nsis portable --publish never"
+  },
+  "dependencies": {
+    "bwip-js": "^4.7.0",
+    "cors": "^2.8.5",
+    "express": "^4.21.2",
+    "qrcode": "^1.5.4"
+  },
+  "devDependencies": {
+    "electron": "^35.1.2",
+    "electron-builder": "^26.0.12"
+  },
+  "build": {
+    "appId": "com.gloryna.printagent",
+    "productName": "Gloryna Print Agent",
+    "artifactName": "${productName}-${version}-${arch}.${ext}",
+    "files": [
+      "src/**/*",
+      "assets/**/*",
+      "examples/**/*",
+      "README.md",
+      "package.json"
+    ],
+    "asar": true,
+    "compression": "maximum",
+    "directories": {
+      "buildResources": "assets",
+      "output": "dist"
+    },
+    "win": {
+      "icon": "assets/icon.ico",
+      "target": [
+        {
+          "target": "nsis",
+          "arch": ["x64"]
+        },
+        {
+          "target": "portable",
+          "arch": ["x64"]
+        }
+      ]
+    },
+    "nsis": {
+      "artifactName": "Gloryna-Print-Agent-Setup-${version}.${ext}",
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "runAfterFinish": true,
+      "deleteAppDataOnUninstall": false,
+      "shortcutName": "Gloryna Print Agent",
+      "installerIcon": "assets/icon.ico",
+      "uninstallerIcon": "assets/icon.ico"
+    },
+    "portable": {
+      "artifactName": "Gloryna-Print-Agent-Portable-${version}.${ext}"
+    }
+  }
+}

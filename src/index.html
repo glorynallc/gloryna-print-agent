@@ -1,0 +1,237 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Gloryna Print Agent</title>
+    <link rel="stylesheet" href="./styles.css" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="sidebar-fixed">
+        <div class="sidebar-card brand-card">
+          <div class="brand-title-xl">Gloryna</div>
+          <div class="brand-subtitle">Print Agent</div>
+        </div>
+
+        <div class="sidebar-card status-card">
+          <div class="status-row">
+            <div class="dot" id="statusDot"></div>
+            <div>
+              <div class="status-title" id="statusTitle">Starting…</div>
+              <div class="status-sub" id="statusSub">Checking local API</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="sidebar-fill-copy">
+          Silent local printing for receipts, invoices, barcode labels, RAW ESC/POS, and ZPL.
+        </div>
+
+        <button class="sidebar-card api-card clickable-card" id="apiUrlBox" type="button">
+          <div class="company-name">Gloryna LLC</div>
+          <div class="company-tagline">Professional Print Solutions</div>
+          <div class="company-links">
+            <div class="company-link"><span>🌐</span><span>gloryna.com</span></div>
+            <div class="company-link"><span>✉️</span><span>support@gloryna.com</span></div>
+          </div>
+          <div class="company-dev">DEVELOPED BY<br /><strong>Mahmoud Qandeel</strong></div>
+          <div class="company-version">v0.2.0</div>
+          <div class="api-caption">API URL</div>
+          <div class="api-value mono" id="apiUrl">-</div>
+          <div class="sidebar-printer" id="selectedPrinterText">-</div>
+        </button>
+      </aside>
+
+      <main class="main-scroll">
+        <div class="main-inner">
+          <header class="topbar">
+            <div>
+              <div class="eyebrow">Gloryna LLC</div>
+              <h1>Print Agent Control Center</h1>
+              <p>Silent local printing for receipts, invoices, barcode labels, RAW ESC/POS, and ZPL.</p>
+            </div>
+            <div class="topbar-actions">
+              <button id="reloadPrintersBtn" class="btn btn-secondary">Reload printers</button>
+              <button id="resetToDefaultsBtn" class="btn btn-ghost">Reset selected printer</button>
+            </div>
+          </header>
+
+          <section class="panel hero-panel">
+            <div class="hero-grid">
+              <label class="field field-printer">
+                <span>Main printer</span>
+                <div class="printer-row">
+                  <select id="defaultPrinter"></select>
+                </div>
+              </label>
+              <label class="field compact-field">
+                <span>Local API port</span>
+                <input id="serverPort" type="number" min="1024" max="65535" />
+              </label>
+              <label class="field compact-field">
+                <span>Default barcode type</span>
+                <select id="barcodeSymbology">
+                  <option value="code128">Code128</option>
+                  <option value="code39">Code39</option>
+                  <option value="ean13">EAN-13</option>
+                  <option value="ean8">EAN-8</option>
+                  <option value="upca">UPC-A</option>
+                </select>
+              </label>
+            </div>
+            <div class="hint-row" id="printerHint">Choose a printer to apply smart defaults.</div>
+          </section>
+
+          <section class="panel">
+            <div class="section-head">
+              <div>
+                <h2>Paper and layout</h2>
+                <p>These values now drive the live preview and the printed result.</p>
+              </div>
+              <div class="preview-kind-group">
+                <button class="segmented active" data-preview-kind="receipt">Receipt preview</button>
+                <button class="segmented" data-preview-kind="label">Label preview</button>
+                <button class="segmented" data-preview-kind="invoice">Invoice preview</button>
+              </div>
+            </div>
+            <div class="triple-grid">
+              <label class="field stack-field">
+                <span>Receipt paper</span>
+                <select id="receiptPaperWidth">
+                  <option value="58mm">58mm</option>
+                  <option value="80mm">80mm</option>
+                  <option value="custom">Custom</option>
+                </select>
+                <input id="receiptPaperCustom" type="text" placeholder="e.g. 76mm or 3inch" class="custom-input" />
+              </label>
+              <label class="field stack-field">
+                <span>Invoice paper</span>
+                <select id="invoicePageSize">
+                  <option value="A4">A4</option>
+                  <option value="Letter">Letter</option>
+                  <option value="80mm">80mm</option>
+                  <option value="custom">Custom</option>
+                </select>
+                <input id="invoicePageCustom" type="text" placeholder="e.g. A5 or 210x297mm" class="custom-input" />
+              </label>
+              <label class="field stack-field">
+                <span>Label size</span>
+                <select id="labelSize">
+                  <option value="100x150mm">100 x 150 mm</option>
+                  <option value="100x100mm">100 x 100 mm</option>
+                  <option value="50x25mm">50 x 25 mm</option>
+                  <option value="A4">A4</option>
+                  <option value="Letter">Letter</option>
+                  <option value="custom">Custom</option>
+                </select>
+                <input id="labelSizeCustom" type="text" placeholder="e.g. 120x80mm or 4x6inch" class="custom-input" />
+              </label>
+            </div>
+          </section>
+
+          <section class="panel preview-panel">
+            <div class="section-head">
+              <div>
+                <h2>Smart preview</h2>
+                <p>The preview auto-centers content, keeps safe padding, and updates when you change paper or size values.</p>
+              </div>
+              <div class="header-inline-actions">
+                <button id="refreshPreviewBtn" class="btn btn-secondary">Refresh preview</button>
+                <button id="testReceiptBtn" class="btn btn-primary">Print current preview</button>
+              </div>
+            </div>
+            <div class="preview-frame-shell">
+              <iframe id="previewFrame" title="Print preview"></iframe>
+            </div>
+          </section>
+
+          <section class="panel two-col-panel">
+            <div>
+              <div class="section-head compact-head">
+                <div>
+                  <h2>Startup behavior</h2>
+                  <p>Control tray and launch behavior.</p>
+                </div>
+              </div>
+              <div class="checks checks-col">
+                <label class="check"><input id="startWithWindows" type="checkbox" /><span>Start with Windows</span></label>
+                <label class="check"><input id="minimizeToTray" type="checkbox" /><span>Minimize to tray</span></label>
+                <label class="check"><input id="closeToTray" type="checkbox" /><span>Close button hides to tray</span></label>
+                <label class="check"><input id="rawEnabled" type="checkbox" /><span>Enable RAW / Network printing</span></label>
+              </div>
+            </div>
+            <div>
+              <div class="section-head compact-head">
+                <div>
+                  <h2>Allowed frontend origins</h2>
+                  <p>One origin per line.</p>
+                </div>
+              </div>
+              <label class="field">
+                <textarea id="allowOrigins" rows="5" placeholder="http://localhost:3000"></textarea>
+              </label>
+            </div>
+          </section>
+
+          <section class="panel raw-panel hidden" id="rawPanel">
+            <div class="section-head">
+              <div>
+                <h2>RAW / Network printing</h2>
+                <p>Only appears when enabled. Use it for direct ESC/POS, ZPL, or socket printing.</p>
+              </div>
+              <button id="testZplBtn" class="btn btn-secondary">Send test ZPL</button>
+            </div>
+            <div class="raw-grid">
+              <label class="field"><span>Installed RAW printer</span><input id="rawPrinterName" placeholder="Exact Windows printer name" /></label>
+              <label class="field"><span>Network host</span><input id="rawNetworkHost" placeholder="192.168.1.50" /></label>
+              <label class="field"><span>Network port</span><input id="rawNetworkPort" type="number" value="9100" /></label>
+              <label class="field"><span>Raw encoding</span><select id="rawEncoding"><option value="binary">binary</option><option value="utf8">utf8</option><option value="base64">base64</option><option value="hex">hex</option></select></label>
+              <label class="field"><span>Line endings</span><select id="rawLineEndings"><option value="lf">LF</option><option value="crlf">CRLF</option><option value="cr">CR</option></select></label>
+            </div>
+          </section>
+
+          <section class="panel actions-panel">
+            <div class="section-head compact-head">
+              <div>
+                <h2>Actions</h2>
+                <p>Save the selected printer profile and utilities.</p>
+              </div>
+            </div>
+            <div class="actions-row">
+              <button id="saveBtn" class="btn btn-primary">Save current printer</button>
+              <button id="logsBtn" class="btn btn-ghost">Open logs folder</button>
+              <button id="hideBtn" class="btn btn-ghost">Hide to tray</button>
+            </div>
+          </section>
+
+          <section class="panel activity-panel">
+            <div class="section-head compact-head">
+              <div>
+                <h2>Activity</h2>
+                <p>Recent events and smart printer decisions.</p>
+              </div>
+            </div>
+            <div class="logs" id="logs"></div>
+          </section>
+        </div>
+      </main>
+    </div>
+
+    <div id="companyModal" class="modal hidden">
+      <div class="modal-scrim" id="modalScrim"></div>
+      <div class="modal-content">
+        <div class="modal-header">
+          <strong>Gloryna LLC</strong>
+          <button class="modal-close" id="closeModal" type="button">✕</button>
+        </div>
+        <iframe id="companyFrame" title="Gloryna API info"></iframe>
+      </div>
+    </div>
+
+    <script src="./renderer.js"></script>
+  </body>
+</html>
